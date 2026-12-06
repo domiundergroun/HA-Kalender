@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">HA-Kalender</h1>
-<p align="center">Übersichtskalender für Home Assistant – die nächsten 7 Tage, Woche und Monat auf einen Blick.<br><sub>Version 1.2.1</sub></p>
+<p align="center">Übersichtskalender für Home Assistant – die nächsten 7 Tage, Woche und Monat auf einen Blick.<br><sub>Version 1.2.2</sub></p>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/domiundergroun/HA-Kalender/main/images/screenshot-7-tage.png" alt="7-Tage-Ansicht" width="360">
@@ -41,7 +41,7 @@ Die Karte braucht keine weiteren HACS-Abhängigkeiten. Sie funktioniert mit jede
 ## Manuelle Installation
 1. Kopiere `ha-kalender-card.js` nach `/config/www/`, zum Beispiel mit dem File-Editor- oder Samba-Add-on.
 2. Gehe zu **Einstellungen → Dashboards → ⋮ → Ressourcen → Ressource hinzufügen**:
-   - URL: `/local/ha-kalender-card.js?v=1.2.1`
+   - URL: `/local/ha-kalender-card.js?v=1.2.2`
    - Typ: **JavaScript-Modul**
 3. Lade die Seite neu. Leere in der App falls nötig den Cache.
 
