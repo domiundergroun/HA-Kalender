@@ -6,7 +6,7 @@
 type: custom:ha-kalender-card
 view: list              # Standard-Ansicht: list (7 Tage), week oder month
 days: 7                 # Tage in der Listenansicht
-show_empty_days: true   # Tage ohne Termine anzeigen
+show_empty_days: false  # Tage ohne Termine anzeigen
 refresh_minutes: 5      # wie oft im Hintergrund neu geladen wird
 # max_height: 600       # optional: Höhe begrenzen, dann wird gescrollt
 # title: Familienkalender

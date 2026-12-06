@@ -4,7 +4,7 @@
  * Termine werden im Browser zwischengespeichert und sofort angezeigt;
  * die Aktualisierung vom Kalenderserver läuft im Hintergrund.
  */
-const HK_VERSION = "1.1.0";
+const HK_VERSION = "1.2.0";
 const LS_CACHE = "ha-kalender-cache-v1";
 const LS_SETTINGS = "ha-kalender-settings-v1";
 const UD_KEY = "ha-kalender-settings";
@@ -13,7 +13,7 @@ const DAY = 86400000;
 const PALETTE = ["#4a9eed", "#43a047", "#f57c00", "#e53935", "#7e57c2", "#00897b", "#d81b60", "#fbc02d", "#6d4c41", "#546e7a", "#1a3a6b", "#26c6da"];
 const ICON_GROUPS = [
   ["Allgemein", ["mdi:calendar", "mdi:calendar-star", "mdi:calendar-heart", "mdi:calendar-check", "mdi:star", "mdi:heart", "mdi:flag", "mdi:bell", "mdi:pin", "mdi:lightning-bolt"]],
-  ["Personen", ["mdi:account", "mdi:account-group", "mdi:human-male-female-child", "mdi:home-heart", "mdi:baby-face-outline", "mdi:account-tie", "mdi:face-woman", "mdi:face-man"]],
+  ["Personen", ["hkal:mann", "hkal:frau", "hkal:paar", "mdi:account", "mdi:account-group", "mdi:human-male-female-child", "mdi:home-heart", "mdi:baby-face-outline", "mdi:account-tie", "mdi:face-woman", "mdi:face-man"]],
   ["Arbeit & Schule", ["mdi:briefcase", "mdi:laptop", "mdi:forum", "mdi:school", "mdi:book-open-variant", "mdi:pencil", "mdi:bank", "mdi:chart-line"]],
   ["Haushalt", ["mdi:trash-can", "mdi:recycle", "mdi:newspaper-variant-outline", "mdi:leaf", "mdi:broom", "mdi:washing-machine", "mdi:tools", "mdi:cart", "mdi:package-variant-closed", "mdi:flower"]],
   ["Feiern", ["mdi:cake-variant", "mdi:party-popper", "mdi:gift", "mdi:pine-tree", "mdi:egg-easter", "mdi:ring", "mdi:glass-cocktail", "mdi:balloon"]],
@@ -23,6 +23,19 @@ const ICON_GROUPS = [
   ["Essen", ["mdi:silverware-fork-knife", "mdi:coffee", "mdi:grill", "mdi:pizza", "mdi:food-croissant", "mdi:glass-wine"]],
 ];
 const ICONS = ICON_GROUPS.flatMap((g) => g[1]);
+/* ---------- Eigene Symbole (hkal:mann, hkal:frau, hkal:paar) ---------- */
+const HK_CUSTOM_ICONS = {
+  mann: { path: "M7.9,8.4C7.9,5.3,9.6,3.2,12.2,3.2C14.3,3.2,15.6,4.2,16.1,5.6C16.3,6.3,16.2,7.3,16.1,8.4C16.1,10.9,14.3,12.9,12,12.9C9.7,12.9,7.9,10.9,7.9,8.4ZM8.7,8.3C8.8,10.4,10.2,12.1,12,12.1C13.8,12.1,15.2,10.3,15.3,8.1C14.4,7.9,13.3,7.3,12.6,6.3C11.6,7.4,9.9,8.1,8.7,8.3ZM3.4,21.6L3.4,19.9C3.4,16.9,6.1,14.7,9.6,14.1L12,17.4L14.4,14.1C17.9,14.7,20.6,16.9,20.6,19.9L20.6,21.6ZM11.1,15.9L11.3,17.3L10.4,20.6L12,22.2L13.6,20.6L12.7,17.3L12.9,15.9L11.1,15.9ZM11.5,16.4L12.5,16.4L12.3,17.5L13,20.4L12,21.4L11,20.4L11.7,17.5Z", keywords: ["mann", "er", "papa", "person"] },
+  frau: { path: "M12,2.4C8.4,2.4,6.5,5,6.5,8.4L6.5,11.4C6.5,13.2,5.7,14.4,4.6,15.1C6.2,16,8.4,15.9,9.7,14.9L14.3,14.9C15.6,15.9,17.8,16,19.4,15.1C18.3,14.4,17.5,13.2,17.5,11.4L17.5,8.4C17.5,5,15.6,2.4,12,2.4ZM8.5,8.6C10.3,8.6,12.1,7.7,13.1,6.4C13.6,7.6,14.6,8.4,15.5,8.6C15.5,11.2,13.9,13.2,12,13.2C10.1,13.2,8.5,11.2,8.5,8.6ZM4.6,21.6L4.6,20.4C4.6,18.2,7,16.6,9.6,16.3C10.2,17.5,11,18.2,12,18.2C13,18.2,13.8,17.5,14.4,16.3C17,16.6,19.4,18.2,19.4,20.4L19.4,21.6Z", keywords: ["frau", "sie", "mama", "person"] },
+  paar: { path: "M3.24,12.5C3.24,10.27,4.46,8.75,6.33,8.75C7.85,8.75,8.78,9.47,9.14,10.48C9.29,10.99,9.21,11.71,9.14,12.5C9.14,14.3,7.85,15.74,6.19,15.74C4.53,15.74,3.24,14.3,3.24,12.5ZM3.81,12.43C3.89,13.94,4.89,15.16,6.19,15.16C7.49,15.16,8.49,13.87,8.57,12.28C7.92,12.14,7.13,11.71,6.62,10.99C5.9,11.78,4.68,12.28,3.81,12.43ZM-0,22L-0,20.78C-0,18.62,1.94,17.03,4.46,16.6L6.19,18.98L7.92,16.6C10.44,17.03,12.38,18.62,12.38,20.78L12.38,22ZM5.54,17.9L5.69,18.91L5.04,21.28L6.19,22.43L7.34,21.28L6.69,18.91L6.84,17.9L5.54,17.9ZM5.83,18.26L6.55,18.26L6.41,19.05L6.91,21.14L6.19,21.86L5.47,21.14L5.97,19.05ZM18.67,8.18C16.08,8.18,14.71,10.05,14.71,12.5L14.71,14.66C14.71,15.95,14.13,16.82,13.34,17.32C14.49,17.97,16.08,17.9,17.01,17.18L20.33,17.18C21.26,17.9,22.85,17.97,24,17.32C23.21,16.82,22.63,15.95,22.63,14.66L22.63,12.5C22.63,10.05,21.26,8.18,18.67,8.18ZM16.15,12.64C17.45,12.64,18.74,11.99,19.46,11.06C19.82,11.92,20.54,12.5,21.19,12.64C21.19,14.51,20.04,15.95,18.67,15.95C17.3,15.95,16.15,14.51,16.15,12.64ZM13.34,22L13.34,21.14C13.34,19.55,15.07,18.4,16.94,18.19C17.37,19.05,17.95,19.55,18.67,19.55C19.39,19.55,19.97,19.05,20.4,18.19C22.27,18.4,24,19.55,24,21.14L24,22ZM12,6.25L11.65,5.95C10.45,4.85,9.65,4.15,9.65,3.25C9.65,2.55,10.2,2,10.9,2C11.3,2,11.7,2.2,12,2.5C12.3,2.2,12.7,2,13.1,2C13.8,2,14.35,2.55,14.35,3.25C14.35,4.15,13.55,4.85,12.35,5.95Z", keywords: ["paar", "wir", "beide", "familie", "liebe"] },
+};
+window.customIcons = window.customIcons || {};
+if (!window.customIcons.hkal) {
+  window.customIcons.hkal = {
+    getIcon: async (name) => ({ path: HK_CUSTOM_ICONS[name]?.path || "", viewBox: "0 0 24 24" }),
+    getIconList: async () => Object.entries(HK_CUSTOM_ICONS).map(([name, i]) => ({ name, keywords: i.keywords })),
+  };
+}
 /* Passendes Symbol anhand des Titels (Reihenfolge = Vorrang) */
 const KEYWORD_ICONS = [
   [/gelbe[rn]?\s*(sack|tonne)|wertstoff|verpackung|plastik/i, "mdi:recycle"],
@@ -269,7 +282,8 @@ class HaKalenderCard extends HTMLElement {
       title: pick("title", "title", ""),
       view: VIEWS[pick("view", "view", "list")] ? pick("view", "view", "list") : "list",
       days: Math.min(14, Math.max(1, +pick("days", "days", 7) || 7)),
-      show_empty: !!pick("show_empty", "show_empty_days", true),
+      show_empty: !!((sv.v >= 2 ? sv.show_empty : undefined) ?? c.show_empty_days ?? false),
+      allday_default: !!pick("allday_default", "allday_default", true),
       refresh: Math.max(1, +pick("refresh", "refresh_minutes", 5) || 5),
       default_calendar: pick("default_calendar", "default_calendar", ""),
       auto_icons: !!pick("auto_icons", "auto_icons", true),
@@ -523,20 +537,22 @@ class HaKalenderCard extends HTMLElement {
     const mh = this._config.max_height;
     const old = this.shadowRoot.querySelector(".body");
     const scroll = old ? old.scrollTop : 0;
+    const today0 = sod(new Date());
+    const isNow = v === "month" ? (this._anchor.getMonth() === today0.getMonth() && this._anchor.getFullYear() === today0.getFullYear()) : +a === +today0;
     const sameView = this._lastView === `${v}|${+a}`;
     this._lastView = `${v}|${+a}`;
 
     this.shadowRoot.innerHTML = `<style>${CARD_CSS}</style>
       <ha-card class="${dark ? "dark" : ""}">
         <div class="hd">
-          <div class="htext"><div class="title">${esc(title)}</div><div class="sub">${esc(sub)}</div></div>
-          <button class="ib" data-act="prev" title="Zurück"><ha-icon icon="mdi:chevron-left"></ha-icon></button>
-          <button class="ib" data-act="next" title="Weiter"><ha-icon icon="mdi:chevron-right"></ha-icon></button>
+          <div class="htext" data-act="today" title="Zurück zu heute"><div class="title">${esc(title)}</div><div class="sub">${esc(sub)}</div></div>
+          ${canCreate ? `<button class="ib add" data-act="add" title="Neuer Termin"><ha-icon icon="mdi:plus"></ha-icon></button>` : ""}
           <button class="ib gear" data-act="settings" title="Einstellungen"><ha-icon icon="mdi:cog"></ha-icon></button>
         </div>
         <div class="bar">
-          <button class="pill acc" data-act="today">Heute</button>
-          ${canCreate ? `<button class="pill" data-act="add"><ha-icon icon="mdi:plus"></ha-icon>Termin</button>` : ""}
+          <button class="ib" data-act="prev" title="${v === "month" ? "Vorheriger Monat" : "Vorherige Woche"}"><ha-icon icon="mdi:chevron-left"></ha-icon></button>
+          <button class="ib" data-act="next" title="${v === "month" ? "Nächster Monat" : "Nächste Woche"}"><ha-icon icon="mdi:chevron-right"></ha-icon></button>
+          ${isNow ? "" : `<button class="back" data-act="today" title="Zurück zu heute"><ha-icon icon="mdi:calendar-today"></ha-icon></button>`}
           <span class="sp"></span>
           <div class="seg">
             ${[["month", "mdi:view-module", "Monat"], ["week", "mdi:view-week", "Woche"], ["list", "mdi:view-agenda", "7 Tage"]]
@@ -621,7 +637,11 @@ class HaKalenderCard extends HTMLElement {
   _renderList(a, days, events, cals, showEmpty) {
     let html = "";
     for (let i = 0; i < days; i++) html += this._dayBlock(addDays(a, i), events, cals, showEmpty);
-    if (!html) html = `<div class="empty"><ha-icon icon="mdi:calendar-blank-outline"></ha-icon><div>Keine Termine in diesem Zeitraum.</div></div>`;
+    if (!html) {
+      const isToday = +sod(a) === +sod(new Date());
+      const txt = isToday ? `Keine Termine in den nächsten ${days} Tagen.` : `Keine Termine vom ${rangeTitle(a, addDays(a, days - 1))}.`;
+      html = `<div class="empty"><ha-icon icon="mdi:calendar-check-outline"></ha-icon><div>${esc(txt)}</div></div>`;
+    }
     return html;
   }
 
@@ -755,13 +775,19 @@ class HaKalenderCard extends HTMLElement {
         <div class="box"><div class="sh"><ha-icon icon="mdi:calendar-multiple"></ha-icon><b>Kalender</b><span>Auswählen, Farbe und Symbol festlegen</span></div>
           ${rows || '<div class="desc">Keine Kalender gefunden.</div>'}
         </div>
+        <div class="box"><div class="sh"><ha-icon icon="mdi:calendar-plus"></ha-icon><b>Neue Termine</b><span>Vorauswahl beim Tippen auf +</span></div>
+          <div class="grid2">
+            <label class="f">Standard-Kalender<select data-f="default_calendar">${o("", draft.default_calendar, "Erster beschreibbarer")}${writable.map((id) => o(id, draft.default_calendar, draft.calendars[id].name || this._cal(id).friendly)).join("")}</select></label>
+            <label class="check"><input type="checkbox" data-f="allday_default" ${draft.allday_default ? "checked" : ""}> Standardmäßig ganztägig</label>
+          </div>
+          ${writable.length ? "" : '<p class="desc">Keiner der ausgewählten Kalender erlaubt neue Termine.</p>'}
+        </div>
         <div class="box"><div class="sh"><ha-icon icon="mdi:tune-variant"></ha-icon><b>Anzeige</b></div>
           <div class="grid2">
             <label class="f">Standard-Ansicht<select data-f="view">${o("list", draft.view, "7-Tage-Liste")}${o("week", draft.view, "Woche (Spalten)")}${o("month", draft.view, "Monat")}</select></label>
             <label class="f">Tage in der Liste<input type="number" min="1" max="14" data-f="days" value="${esc(draft.days)}"></label>
             <label class="f">Überschrift (optional)<input data-f="title" value="${esc(draft.title)}" placeholder="z. B. Familienkalender"></label>
             <label class="f">Aktualisieren alle<span class="suffix"><input type="number" min="1" max="120" data-f="refresh" value="${esc(draft.refresh)}"><i>Min.</i></span></label>
-            <label class="f">Kalender für neue Termine<select data-f="default_calendar">${o("", draft.default_calendar, "Erster beschreibbarer")}${writable.map((id) => o(id, draft.default_calendar, draft.calendars[id].name || this._cal(id).friendly)).join("")}</select></label>
             <label class="check"><input type="checkbox" data-f="show_empty" ${draft.show_empty ? "checked" : ""}> Tage ohne Termine anzeigen</label>
             <label class="check wide"><input type="checkbox" data-f="auto_icons" ${draft.auto_icons ? "checked" : ""}> Passendes Symbol je Termin (z. B. 🎂 Geburtstag, 🗑️ Müll, 🩺 Arzt) – sonst das Kalender-Symbol</label>
           </div>
@@ -794,7 +820,7 @@ class HaKalenderCard extends HTMLElement {
       const d = st.draft;
       const out = {
         view: d.view, days: Math.min(14, Math.max(1, +d.days || 7)), title: d.title || "",
-        refresh: Math.max(1, +d.refresh || 5), show_empty: !!d.show_empty, auto_icons: !!d.auto_icons, default_calendar: d.default_calendar || "",
+        v: 2, refresh: Math.max(1, +d.refresh || 5), show_empty: !!d.show_empty, allday_default: !!d.allday_default, auto_icons: !!d.auto_icons, default_calendar: d.default_calendar || "",
         calendars: {},
       };
       for (const [cid, c] of Object.entries(d.calendars)) out.calendars[cid] = { show: !!c.show, color: c.color, icon: c.icon || "mdi:calendar", ...(c.name ? { name: c.name } : {}) };
@@ -811,7 +837,7 @@ class HaKalenderCard extends HTMLElement {
     if (el.dataset.k) {
       const c = d.calendars[el.dataset.id];
       const k = el.dataset.k;
-      if (k === "show") { c.show = el.checked; el.closest(".cal")?.classList.toggle("off", !el.checked); }
+      if (k === "show") { c.show = el.checked; this._renderDialog(); }
       else if (k === "color") { c.color = el.value; if (type === "change") this._renderDialog(); else el.closest(".cal")?.style.setProperty("--c", el.value); }
       else if (k === "icon") { c.icon = el.value.trim(); const ic = el.closest(".cal")?.querySelector(".cico ha-icon"); if (ic && /^\w+:[\w-]+$/.test(c.icon)) ic.setAttribute("icon", c.icon); }
       else if (k === "name") c.name = el.value;
@@ -900,7 +926,7 @@ class HaKalenderCard extends HTMLElement {
     const end = new Date(start.getTime() + 3600000);
     this._openDialog("create", {
       f: {
-        title: "", cal: writable.includes(s.default_calendar) ? s.default_calendar : writable[0], allday: false,
+        title: "", cal: writable.includes(s.default_calendar) ? s.default_calendar : writable[0], allday: s.allday_default,
         sd: ymd(start), st: hm(start), ed: ymd(end), et: hm(end), loc: "", desc: "",
       },
       writable, busy: false, msg: "",
@@ -1036,7 +1062,12 @@ button { font:inherit; color:inherit; }
   background: var(--hk-soft); color: var(--primary-text-color); transition: transform .15s, background .2s; -webkit-tap-highlight-color: transparent; }
 .ib:active { transform: scale(.92); }
 .ib ha-icon { --mdc-icon-size:22px; }
-.ib.gear { margin-left:4px; color: var(--secondary-text-color); }
+.ib.add { background: var(--hk-accent); color: var(--card-background-color, #fff); margin-left:4px; }
+.ib.add ha-icon { --mdc-icon-size:24px; }
+.htext { cursor:pointer; -webkit-tap-highlight-color: transparent; }
+.back { border:none; cursor:pointer; height:36px; width:36px; border-radius:50%; display:grid; place-items:center; background:none; color: var(--hk-accent); }
+.back ha-icon { --mdc-icon-size:20px; }
+.ib.gear { margin-left:2px; color: var(--secondary-text-color); }
 .ib.gear ha-icon { transition: transform .35s ease; }
 .ib.gear:hover ha-icon { transform: rotate(60deg); }
 .ib.xs { width:26px; height:26px; background:none; color: var(--secondary-text-color); }
@@ -1308,7 +1339,7 @@ class HaKalenderCardEditor extends HTMLElement {
     }
     const f = this.shadowRoot.querySelector("ha-form");
     f.hass = this._hass;
-    f.data = { view: "list", days: 7, show_empty_days: true, refresh_minutes: 5, ...this._config };
+    f.data = { view: "list", days: 7, show_empty_days: false, refresh_minutes: 5, ...this._config };
   }
 }
 
