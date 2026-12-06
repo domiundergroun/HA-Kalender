@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">HA-Kalender</h1>
-<p align="center">Übersichtskalender für Home Assistant – die nächsten 7 Tage, Woche und Monat auf einen Blick.<br><sub>Version 1.0.0</sub></p>
+<p align="center">Übersichtskalender für Home Assistant – die nächsten 7 Tage, Woche und Monat auf einen Blick.<br><sub>Version 1.1.0</sub></p>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/domiundergroun/HA-Kalender/main/images/screenshot-7-tage.png" alt="7-Tage-Ansicht" width="360">
@@ -17,6 +17,8 @@ Eine Lovelace-Karte für Home Assistant, gemacht für das Wand-Tablet:
   - **Woche**: 7 Spalten nebeneinander (auf schmalen Bildschirmen untereinander)
   - **Monat**: Monatsraster mit farbigen Terminen, darunter die Termine des angetippten Tags
 - **Zahnrad ⚙️ oben rechts:** Kalender auswählen, jedem Kalender eine **Farbe** und ein **Symbol** geben, Standard-Ansicht festlegen
+- **Passende Symbole je Termin:** Die Karte erkennt am Titel, worum es geht, und zeigt z. B. 🎂 bei Geburtstagen, 🗑️/♻️ bei der Müllabfuhr, 🦷 beim Zahnarzt, 🏖️ im Urlaub oder 💬 bei Meetings. Passt nichts, wird das Symbol des Kalenders genommen (abschaltbar im Zahnrad-Menü).
+- Über 70 Symbole zur Auswahl, sortiert nach Themen (Haushalt, Feiern, Sport, Gesundheit, Reisen …)
 - **Termine erstellen** über „+ Termin“ (ganztägig oder mit Uhrzeit, Ort, Beschreibung)
 - **Termin antippen** zeigt die Details; Termine können dort auch gelöscht werden
 - Laufende Termine sind mit „jetzt“ markiert, vergangene werden blasser
@@ -34,7 +36,7 @@ Die Karte braucht keine weiteren HACS-Abhängigkeiten. Sie funktioniert mit jede
 ## Manuelle Installation
 1. Kopiere `ha-kalender-card.js` nach `/config/www/`, zum Beispiel mit dem File-Editor- oder Samba-Add-on.
 2. Gehe zu **Einstellungen → Dashboards → ⋮ → Ressourcen → Ressource hinzufügen**:
-   - URL: `/local/ha-kalender-card.js?v=1.0.0`
+   - URL: `/local/ha-kalender-card.js?v=1.1.0`
    - Typ: **JavaScript-Modul**
 3. Lade die Seite neu. Leere in der App falls nötig den Cache.
 
@@ -63,6 +65,7 @@ Ohne Einstellungen zeigt die Karte zunächst alle Kalender an.
 | `refresh_minutes` | Wie oft die Termine im Hintergrund neu geladen werden | 5 |
 | `max_height` | Maximale Höhe in Pixel; darüber wird in der Karte gescrollt | – |
 | `title` | Überschrift unter dem Datum | – |
+| `auto_icons` | Passendes Symbol je Termin anhand des Titels | `true` |
 | `default_calendar` | Kalender, der beim Erstellen vorausgewählt ist | erster beschreibbarer |
 | `calendars` | Liste der Kalender mit `entity`, `color`, `icon`, `name` | alle |
 

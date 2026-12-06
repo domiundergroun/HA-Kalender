@@ -4,19 +4,77 @@
  * Termine werden im Browser zwischengespeichert und sofort angezeigt;
  * die Aktualisierung vom Kalenderserver läuft im Hintergrund.
  */
-const HK_VERSION = "1.0.0";
+const HK_VERSION = "1.1.0";
 const LS_CACHE = "ha-kalender-cache-v1";
 const LS_SETTINGS = "ha-kalender-settings-v1";
 const UD_KEY = "ha-kalender-settings";
 const DAY = 86400000;
 
 const PALETTE = ["#4a9eed", "#43a047", "#f57c00", "#e53935", "#7e57c2", "#00897b", "#d81b60", "#fbc02d", "#6d4c41", "#546e7a", "#1a3a6b", "#26c6da"];
-const ICONS = [
-  "mdi:calendar", "mdi:account", "mdi:account-group", "mdi:home", "mdi:briefcase", "mdi:school",
-  "mdi:cake-variant", "mdi:party-popper", "mdi:gift", "mdi:heart", "mdi:star", "mdi:pine-tree",
-  "mdi:trash-can", "mdi:recycle", "mdi:soccer", "mdi:run", "mdi:music", "mdi:silverware-fork-knife",
-  "mdi:airplane", "mdi:car", "mdi:beach", "mdi:medical-bag", "mdi:dog", "mdi:baby-carriage",
+const ICON_GROUPS = [
+  ["Allgemein", ["mdi:calendar", "mdi:calendar-star", "mdi:calendar-heart", "mdi:calendar-check", "mdi:star", "mdi:heart", "mdi:flag", "mdi:bell", "mdi:pin", "mdi:lightning-bolt"]],
+  ["Personen", ["mdi:account", "mdi:account-group", "mdi:human-male-female-child", "mdi:home-heart", "mdi:baby-face-outline", "mdi:account-tie", "mdi:face-woman", "mdi:face-man"]],
+  ["Arbeit & Schule", ["mdi:briefcase", "mdi:laptop", "mdi:forum", "mdi:school", "mdi:book-open-variant", "mdi:pencil", "mdi:bank", "mdi:chart-line"]],
+  ["Haushalt", ["mdi:trash-can", "mdi:recycle", "mdi:newspaper-variant-outline", "mdi:leaf", "mdi:broom", "mdi:washing-machine", "mdi:tools", "mdi:cart", "mdi:package-variant-closed", "mdi:flower"]],
+  ["Feiern", ["mdi:cake-variant", "mdi:party-popper", "mdi:gift", "mdi:pine-tree", "mdi:egg-easter", "mdi:ring", "mdi:glass-cocktail", "mdi:balloon"]],
+  ["Freizeit & Sport", ["mdi:soccer", "mdi:run", "mdi:bike", "mdi:swim", "mdi:dumbbell", "mdi:yoga", "mdi:tennis", "mdi:music", "mdi:movie-open", "mdi:drama-masks", "mdi:palette", "mdi:gamepad-variant"]],
+  ["Gesundheit & Tiere", ["mdi:stethoscope", "mdi:tooth-outline", "mdi:pill", "mdi:hospital-box", "mdi:content-cut", "mdi:paw", "mdi:dog", "mdi:cat"]],
+  ["Reisen & Unterwegs", ["mdi:beach", "mdi:airplane", "mdi:bag-suitcase", "mdi:car", "mdi:car-wrench", "mdi:train", "mdi:map-marker", "mdi:tent"]],
+  ["Essen", ["mdi:silverware-fork-knife", "mdi:coffee", "mdi:grill", "mdi:pizza", "mdi:food-croissant", "mdi:glass-wine"]],
 ];
+const ICONS = ICON_GROUPS.flatMap((g) => g[1]);
+/* Passendes Symbol anhand des Titels (Reihenfolge = Vorrang) */
+const KEYWORD_ICONS = [
+  [/gelbe[rn]?\s*(sack|tonne)|wertstoff|verpackung|plastik/i, "mdi:recycle"],
+  [/altpapier|papier(tonne|müll)?|blaue\s*tonne/i, "mdi:newspaper-variant-outline"],
+  [/bio(tonne|müll|abfall)|grünschnitt|kompost/i, "mdi:leaf"],
+  [/m[üu]ll|restm|abfall|tonne|sperrm/i, "mdi:trash-can"],
+  [/geburtstag|birthday|b-?day/i, "mdi:cake-variant"],
+  [/hochzeit|jahrestag|verlobung/i, "mdi:ring"],
+  [/weihnacht|heiligabend|advent|nikolaus/i, "mdi:pine-tree"],
+  [/ostern|oster/i, "mdi:egg-easter"],
+  [/silvester|neujahr|party|feier|fest(\s|$)|grillfest/i, "mdi:party-popper"],
+  [/feiertag/i, "mdi:flag"],
+  [/zahnarzt|zahnreinigung|kieferorth/i, "mdi:tooth-outline"],
+  [/tierarzt|hund|katze|gassi/i, "mdi:paw"],
+  [/arzt|ärzt|praxis|klinik|krankenhaus|impf|untersuchung|physio|vorsorge|blutabnahme/i, "mdi:stethoscope"],
+  [/friseur|frisör|haare/i, "mdi:content-cut"],
+  [/flug|flughafen|abflug/i, "mdi:airplane"],
+  [/urlaub|ferien|strand/i, "mdi:beach"],
+  [/dienstreise|reise|hotel/i, "mdi:bag-suitcase"],
+  [/zug|bahn/i, "mdi:train"],
+  [/camping|zelt/i, "mdi:tent"],
+  [/tüv|werkstatt|reifen|inspektion|ölwechsel/i, "mdi:car-wrench"],
+  [/auto|fahrt|abholen|bringen/i, "mdi:car"],
+  [/elternabend|elterngespräch|schule|kita|kindergarten|unterricht|klassen|zeugnis|prüfung|klausur/i, "mdi:school"],
+  [/meeting|besprechung|standup|stand-up|jour fixe|review|workshop|call|teams|zoom|webex/i, "mdi:forum"],
+  [/arbeit|büro|dienst|schicht|work|firma|homeoffice/i, "mdi:briefcase"],
+  [/fußball|fussball|soccer/i, "mdi:soccer"],
+  [/schwimm|hallenbad|freibad/i, "mdi:swim"],
+  [/yoga|pilates/i, "mdi:yoga"],
+  [/tennis|padel/i, "mdi:tennis"],
+  [/joggen|laufen|lauftreff|marathon/i, "mdi:run"],
+  [/fahrrad|radtour|rad(\s|$)/i, "mdi:bike"],
+  [/training|sport|fitness|gym|turnen/i, "mdi:dumbbell"],
+  [/kino|film/i, "mdi:movie-open"],
+  [/theater|musical|oper/i, "mdi:drama-masks"],
+  [/konzert|musik|chor|probe|klavier|gitarre/i, "mdi:music"],
+  [/restaurant|essen|abendessen|mittagessen|brunch|frühstück/i, "mdi:silverware-fork-knife"],
+  [/grill/i, "mdi:grill"],
+  [/kaffee|café|cafe/i, "mdi:coffee"],
+  [/einkauf|einkaufen|shopping|supermarkt|markt/i, "mdi:cart"],
+  [/paket|lieferung|post/i, "mdi:package-variant-closed"],
+  [/handwerker|reparatur|wartung|schornstein|heizung|monteur/i, "mdi:tools"],
+  [/putz|reinig|staubsaug|fenster putzen/i, "mdi:broom"],
+  [/wäsche|waschen/i, "mdi:washing-machine"],
+  [/garten|rasen|pflanz|gießen|blumen/i, "mdi:flower"],
+  [/bank|steuer|rechnung|versicherung|zahlung|miete|finanz/i, "mdi:bank"],
+  [/geschenk/i, "mdi:gift"],
+  [/baby|kinder|spielplatz|spielgruppe/i, "mdi:baby-face-outline"],
+  [/besuch|oma|opa|eltern|familie/i, "mdi:home-heart"],
+  [/privat|persönlich/i, "mdi:account"],
+];
+const iconFor = (text) => { for (const [re, ic] of KEYWORD_ICONS) if (re.test(text || "")) return ic; return ""; };
 const WD_LONG = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 const WD_SHORT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
@@ -214,6 +272,7 @@ class HaKalenderCard extends HTMLElement {
       show_empty: !!pick("show_empty", "show_empty_days", true),
       refresh: Math.max(1, +pick("refresh", "refresh_minutes", 5) || 5),
       default_calendar: pick("default_calendar", "default_calendar", ""),
+      auto_icons: !!pick("auto_icons", "auto_icons", true),
     };
   }
 
@@ -247,7 +306,7 @@ class HaKalenderCard extends HTMLElement {
       id,
       show: saved ? !!sv.show : cfgIds.length ? !!cfg[id] : true,
       color: sv.color || cf.color || PALETTE[hashIdx(id, PALETTE.length)],
-      icon: sv.icon || cf.icon || "mdi:calendar",
+      icon: sv.icon || cf.icon || iconFor(`${sv.name || cf.name || ""} ${friendly || ""} ${id}`) || "mdi:calendar",
       name: sv.name || cf.name || friendly || id.replace(/^calendar\./, ""),
       friendly: friendly || id,
       features: this._hass?.states[id]?.attributes?.supported_features ?? 0,
@@ -516,6 +575,8 @@ class HaKalenderCard extends HTMLElement {
     });
   }
 
+  _evIcon(ev, cal) { return (this._s().auto_icons && iconFor(ev.t)) || cal.icon; }
+
   _ref(ev) { this._evRef.push(ev); return this._evRef.length - 1; }
 
   _timeCol(ev, d) {
@@ -539,7 +600,7 @@ class HaKalenderCard extends HTMLElement {
     const subs = [ev.l, cal.name].filter(Boolean).map(esc).join(" · ");
     return `<button class="ev${past ? " past" : ""}${running ? " now" : ""}${tc.all ? " allday" : ""}" data-ev="${this._ref(ev)}" style="--c:${esc(cal.color)}">
       ${tc.html}
-      <div class="ico"><ha-icon icon="${esc(cal.icon)}"></ha-icon></div>
+      <div class="ico"><ha-icon icon="${esc(this._evIcon(ev, cal))}"></ha-icon></div>
       <div class="txt"><div class="tt">${esc(ev.t)}${running ? '<span class="live">jetzt</span>' : ""}</div><div class="es">${subs}</div></div>
     </button>`;
   }
@@ -575,7 +636,7 @@ class HaKalenderCard extends HTMLElement {
         const tc = this._timeCol(ev, d);
         const time = tc.all ? "" : ev.s >= d.getTime() ? hm(new Date(ev.s)) : "bis " + hm(new Date(ev.e));
         return `<button class="chip${tc.all ? " allday" : ""}${!tc.all && ev.e < Date.now() ? " past" : ""}" data-ev="${this._ref(ev)}" style="--c:${esc(c.color)}">
-          ${time ? `<span class="ct">${time}</span>` : `<ha-icon icon="${esc(c.icon)}"></ha-icon>`}<span class="cn">${esc(ev.t)}</span></button>`;
+          ${time ? `<span class="ct"><ha-icon icon="${esc(this._evIcon(ev, c))}"></ha-icon>${time}</span>` : `<ha-icon icon="${esc(this._evIcon(ev, c))}"></ha-icon>`}<span class="cn">${esc(ev.t)}</span></button>`;
       }).join("");
       const we = d.getDay() === 0 || d.getDay() === 6;
       cols += `<div class="col${+d === today ? " today" : ""}${we ? " we" : ""}${+d < today ? " pastday" : ""}">
@@ -680,7 +741,7 @@ class HaKalenderCard extends HTMLElement {
           <div class="sws">${PALETTE.map((p) => `<button class="sw${p.toLowerCase() === String(c.color).toLowerCase() ? " on" : ""}" style="--s:${p}" data-act="color" data-id="${esc(id)}" data-color="${p}"></button>`).join("")}
             <label class="sw custom" title="Eigene Farbe"><input type="color" data-k="color" data-id="${esc(id)}" value="${esc(/^#[0-9a-f]{6}$/i.test(c.color) ? c.color : "#4a9eed")}"><ha-icon icon="mdi:eyedropper"></ha-icon></label></div>
           <div class="lbl">Symbol</div>
-          <div class="icons">${ICONS.map((i) => `<button class="icb${i === c.icon ? " on" : ""}" data-act="icon" data-id="${esc(id)}" data-icon="${i}" title="${i}"><ha-icon icon="${i}"></ha-icon></button>`).join("")}</div>
+          ${ICON_GROUPS.map(([g, list]) => `<div class="ig">${g}</div><div class="icons">${list.map((i) => `<button class="icb${i === c.icon ? " on" : ""}" data-act="icon" data-id="${esc(id)}" data-icon="${i}" title="${i}"><ha-icon icon="${i}"></ha-icon></button>`).join("")}</div>`).join("")}
           <label class="f">Eigenes Symbol (z. B. mdi:tennis)<input data-k="icon" data-id="${esc(id)}" value="${esc(c.icon)}" list="hk-icons"></label>
         </div>` : ""}
       </div>`;
@@ -702,6 +763,7 @@ class HaKalenderCard extends HTMLElement {
             <label class="f">Aktualisieren alle<span class="suffix"><input type="number" min="1" max="120" data-f="refresh" value="${esc(draft.refresh)}"><i>Min.</i></span></label>
             <label class="f">Kalender für neue Termine<select data-f="default_calendar">${o("", draft.default_calendar, "Erster beschreibbarer")}${writable.map((id) => o(id, draft.default_calendar, draft.calendars[id].name || this._cal(id).friendly)).join("")}</select></label>
             <label class="check"><input type="checkbox" data-f="show_empty" ${draft.show_empty ? "checked" : ""}> Tage ohne Termine anzeigen</label>
+            <label class="check wide"><input type="checkbox" data-f="auto_icons" ${draft.auto_icons ? "checked" : ""}> Passendes Symbol je Termin (z. B. 🎂 Geburtstag, 🗑️ Müll, 🩺 Arzt) – sonst das Kalender-Symbol</label>
           </div>
         </div>
         <div class="box"><div class="sh"><ha-icon icon="mdi:database-clock-outline"></ha-icon><b>Zwischenspeicher</b></div>
@@ -732,7 +794,7 @@ class HaKalenderCard extends HTMLElement {
       const d = st.draft;
       const out = {
         view: d.view, days: Math.min(14, Math.max(1, +d.days || 7)), title: d.title || "",
-        refresh: Math.max(1, +d.refresh || 5), show_empty: !!d.show_empty, default_calendar: d.default_calendar || "",
+        refresh: Math.max(1, +d.refresh || 5), show_empty: !!d.show_empty, auto_icons: !!d.auto_icons, default_calendar: d.default_calendar || "",
         calendars: {},
       };
       for (const [cid, c] of Object.entries(d.calendars)) out.calendars[cid] = { show: !!c.show, color: c.color, icon: c.icon || "mdi:calendar", ...(c.name ? { name: c.name } : {}) };
@@ -783,7 +845,7 @@ class HaKalenderCard extends HTMLElement {
     const canDelete = (c.features & 2) && ev.u;
     const desc = esc(ev.d).replace(/\n/g, "<br>");
     return `
-      <div class="dh" style="--c:${esc(c.color)}"><div class="badge col"><ha-icon icon="${esc(c.icon)}"></ha-icon></div><h2>${esc(ev.t)}</h2>
+      <div class="dh" style="--c:${esc(c.color)}"><div class="badge col"><ha-icon icon="${esc(this._evIcon(ev, c))}"></ha-icon></div><h2>${esc(ev.t)}</h2>
         <button class="ib" data-act="close" title="Schließen"><ha-icon icon="mdi:close"></ha-icon></button></div>
       <div class="body">
         <div class="info"><ha-icon icon="mdi:clock-outline"></ha-icon><div><b>${esc(w1)}</b><span>${esc(w2)}</span></div></div>
@@ -1023,9 +1085,11 @@ button { font:inherit; color:inherit; }
 .tm b { font-weight:500; }
 .tm span { font-size:12px; color: var(--secondary-text-color); }
 .tm.ad { font-size:13px; color: var(--secondary-text-color); }
-.ico { width:34px; height:34px; border-radius:50%; flex:none; display:grid; place-items:center;
-  background: rgba(127,127,127,.12); background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
-.ico ha-icon { --mdc-icon-size:19px; }
+.ico { width:38px; height:38px; border-radius:13px; flex:none; display:grid; place-items:center; color:#fff;
+  background: var(--c); background: linear-gradient(135deg, color-mix(in srgb, var(--c) 80%, #fff), color-mix(in srgb, var(--c) 88%, #000));
+  box-shadow: 0 3px 8px -2px color-mix(in srgb, var(--c) 55%, transparent), inset 0 1px 0 rgba(255,255,255,.25); }
+.ico ha-icon { --mdc-icon-size:21px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.18)); }
+.ev.past .ico { box-shadow:none; filter: saturate(.5); }
 .txt { min-width:0; flex:1; }
 .tt { font-size:15px; font-weight:500; color: var(--primary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:6px; }
 .es { font-size:12px; color: var(--secondary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -1049,7 +1113,8 @@ button { font:inherit; color:inherit; }
 .chip.allday { background: var(--c); color:#fff; border-left:none; flex-direction:row; align-items:center; gap:3px; }
 .chip.allday ha-icon { --mdc-icon-size:13px; flex:none; }
 .chip.past { opacity:.5; }
-.ct { font-size:11px; color: var(--secondary-text-color); }
+.ct { font-size:11px; color: var(--secondary-text-color); display:flex; align-items:center; gap:3px; }
+.ct ha-icon { --mdc-icon-size:13px; color: var(--c); }
 .cn { font-size:12px; font-weight:500; line-height:1.25; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; word-break:break-word; }
 .chip:not(.allday) .cn { color: var(--primary-text-color); }
 @container (max-width: 520px) {
@@ -1111,7 +1176,9 @@ ha-icon { display:inline-flex; }
 .dh { display:flex; align-items:center; gap:12px; padding:16px 18px; border-bottom:1px solid var(--divider-color, rgba(127,127,127,.2)); }
 .dh h2 { margin:0; font-size:19px; font-weight:500; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .badge { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none; background: var(--hk-soft); color: var(--hk-accent); }
-.badge.col { background: rgba(127,127,127,.12); background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
+.badge.col { border-radius:14px; color:#fff; background: var(--c);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 80%, #fff), color-mix(in srgb, var(--c) 88%, #000));
+  box-shadow: 0 4px 10px -3px color-mix(in srgb, var(--c) 60%, transparent); }
 .ib { width:38px; height:38px; border-radius:50%; border:none; cursor:pointer; display:grid; place-items:center; flex:none; background: var(--hk-soft); color: var(--secondary-text-color); }
 .ib.sm { width:34px; height:34px; }
 .ib ha-icon { --mdc-icon-size:20px; }
@@ -1126,8 +1193,9 @@ ha-icon { display:inline-flex; }
 .cal { background: var(--card-background-color, #fff); border:1px solid var(--divider-color, rgba(127,127,127,.2)); border-radius:14px; }
 .cal.off .cico, .cal.off .cname { opacity:.45; }
 .crow { display:flex; align-items:center; gap:10px; padding:8px 8px 8px 10px; }
-.cico { width:36px; height:36px; border-radius:50%; border:none; cursor:pointer; display:grid; place-items:center; flex:none;
-  background: rgba(127,127,127,.12); background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
+.cico { width:38px; height:38px; border-radius:13px; border:none; cursor:pointer; display:grid; place-items:center; flex:none; color:#fff;
+  background: var(--c); background: linear-gradient(135deg, color-mix(in srgb, var(--c) 80%, #fff), color-mix(in srgb, var(--c) 88%, #000));
+  box-shadow: 0 3px 8px -2px color-mix(in srgb, var(--c) 55%, transparent); }
 .cname { flex:1; min-width:0; cursor:pointer; }
 .cname b { display:block; font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .cname span { display:block; font-size:11px; color: var(--secondary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -1140,8 +1208,10 @@ ha-icon { display:inline-flex; }
 .sw.custom input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
 .sw.custom ha-icon { --mdc-icon-size:16px; pointer-events:none; filter: drop-shadow(0 0 2px rgba(0,0,0,.6)); }
 .icons { display:grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap:6px; }
+.ig { font-size:11px; font-weight:600; color: var(--secondary-text-color); text-transform:uppercase; letter-spacing:.4px; margin-top:4px; }
+label.check.wide { grid-column: 1 / -1; }
 .icb { height:40px; border-radius:12px; border:none; cursor:pointer; display:grid; place-items:center; background: var(--hk-soft); color: var(--secondary-text-color); }
-.icb.on { background: var(--c); color:#fff; }
+.icb.on { background: var(--c); color:#fff; box-shadow: 0 3px 8px -2px var(--c); }
 
 .tg { position:relative; width:42px; height:24px; flex:none; cursor:pointer; }
 .tg input { opacity:0; width:0; height:0; position:absolute; }
