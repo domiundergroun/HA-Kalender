@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4A4A4A"/>
+      <stop offset="1" stop-color="#1E1E1E"/>
+    </linearGradient>
+  </defs>
+  <!-- Hintergrund -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <!-- Kalenderblatt -->
+  <rect x="104" y="122" width="304" height="286" rx="40" fill="#FFFFFF" opacity="0.96"/>
+  <path d="M104 162 Q104 122 144 122 L368 122 Q408 122 408 162 L408 200 L104 200 Z" fill="#E6E6E6"/>
+  <!-- Ringe -->
+  <rect x="170" y="92" width="26" height="66" rx="13" fill="#A8A8A8"/>
+  <rect x="316" y="92" width="26" height="66" rx="13" fill="#A8A8A8"/>
+  <!-- Tage -->
+  <g fill="#D0D0D0">
+    <rect x="140" y="232" width="48" height="40" rx="12"/>
+    <rect x="232" y="232" width="48" height="40" rx="12"/>
+    <rect x="324" y="232" width="48" height="40" rx="12"/>
+    <rect x="140" y="300" width="48" height="40" rx="12"/>
+    <rect x="324" y="300" width="48" height="40" rx="12"/>
+  </g>
+  <rect x="232" y="300" width="48" height="40" rx="12" fill="#3C3C3C"/>
+  <!-- Termin-Punkte -->
+  <circle cx="164" cy="372" r="9" fill="#5A5A5A"/>
+  <circle cx="256" cy="372" r="9" fill="#5A5A5A"/>
+</svg>

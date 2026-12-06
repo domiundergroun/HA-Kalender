@@ -1,0 +1,25 @@
+# Einfachste Variante: Karte hinzufügen → nach "HA-Kalender" suchen.
+# Kalender, Farben und Symbole stellst du danach in der Karte über das Zahnrad ein.
+#
+# Alternativ: Karte hinzufügen → "Manuell" → diesen Text einfügen.
+
+type: custom:ha-kalender-card
+view: list              # Standard-Ansicht: list (7 Tage), week oder month
+days: 7                 # Tage in der Listenansicht
+show_empty_days: true   # Tage ohne Termine anzeigen
+refresh_minutes: 5      # wie oft im Hintergrund neu geladen wird
+# max_height: 600       # optional: Höhe begrenzen, dann wird gescrollt
+# title: Familienkalender
+
+# Optional: Vorauswahl per YAML (wird von den Zahnrad-Einstellungen überschrieben)
+calendars:
+  - entity: calendar.familie
+    color: "#43a047"
+    icon: mdi:account-group
+  - entity: calendar.arbeit
+    color: "#4a9eed"
+    icon: mdi:briefcase
+  - entity: calendar.muellabfuhr
+    color: "#fbc02d"
+    icon: mdi:trash-can
+    name: Müll
